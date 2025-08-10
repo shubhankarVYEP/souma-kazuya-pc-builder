@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Souma Kazuya PC's - Custom PC Builder</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            color: #fff;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            padding: 40px 0;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 20px;
+            margin-bottom: 30px;
+            backdrop-filter: blur(10px);
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .builder-container {
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            gap: 30px;
+            margin-top: 30px;
+        }
+
+        .components-section {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 30px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .build-summary {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 20px;
+            padding: 30px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            height: fit-content;
+            position: sticky;
+            top: 20px;
+        }
+
+        .component-category {
+            margin-bottom: 30px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .component-category:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .component-category h3 {
+            color: #4ecdc4;
+            margin-bottom: 15px;
+            font-size: 1.4rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .component-icon {
+            font-size: 1.5rem;
+        }
+
+        .component-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .component-card {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .component-card:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: scale(1.02);
+        }
+
+        .component-card.selected {
+            border-color: #4ecdc4;
+            background: rgba(78, 205, 196, 0.2);
+        }
+
+        .component-card h4 {
+            font-size: 1rem;
+            margin-bottom: 8px;
+            color: #fff;
+        }
+
+        .component-card .price {
+            color: #ff6b6b;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        .component-card .specs {
+            font-size: 0.85rem;
+            opacity: 0.8;
+            margin-top: 5px;
+        }
+
+        .build-summary h3 {
+            color: #4ecdc4;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+            text-align: center;
+        }
+
+        .selected-component {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .selected-component:last-child {
+            border-bottom: none;
+        }
+
+        .component-name {
+            flex: 1;
+            font-size: 0.9rem;
+        }
+
+        .component-price {
+            color: #ff6b6b;
+            font-weight: bold;
+        }
+
+        .total-section {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 2px solid #4ecdc4;
+            text-align: center;
+        }
+
+        .total-price {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #4ecdc4;
+            margin-bottom: 15px;
+        }
+
+        .compatibility-status {
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .compatible {
+            background: rgba(46, 204, 113, 0.2);
+            color: #2ecc71;
+            border: 1px solid #2ecc71;
+        }
+
+        .incompatible {
+            background: rgba(231, 76, 60, 0.2);
+            color: #e74c3c;
+            border: 1px solid #e74c3c;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 25px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(45deg, #4ecdc4, #44a08d);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: #4ecdc4;
+            border: 2px solid #4ecdc4;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .performance-indicator {
+            margin-top: 20px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+        }
+
+        .performance-bar {
+            margin: 10px 0;
+        }
+
+        .performance-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+            font-size: 0.9rem;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #ff6b6b, #4ecdc4);
+            border-radius: 4px;
+            transition: width 0.8s ease;
+        }
+
+        @media (max-width: 1024px) {
+            .builder-container {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            .build-summary {
+                position: static;
+            }
+
+            .component-grid {
+                grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .component-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>🔥 Souma Kazuya PC's</h1>
+            <p>Build Your Ultimate Custom Gaming & Professional PC</p>
+        </header>
+
+        <div class="builder-container">
+            <div class="components-section">
+                <!-- CPU Section -->
+                <div class="component-category" data-category="cpu">
+                    <h3><span class="component-icon">⚡</span>Processor (CPU)</h3>
+                    <div class="component-grid">
+                        <div class="component-card" data-component="cpu" data-price="25000" data-name="Intel i5-13600K">
+                            <h4>Intel i5-13600K</h4>
+                            <div class="price">₹25,000</div>
+                            <div class="specs">14 Cores, 3.5GHz Base</div>
+                        </div>
+                        <div class="component-card" data-component="cpu" data-price="35000" data-name="Intel i7-13700K">
+                            <h4>Intel i7-13700K</h4>
+                            <div class="price">₹35,000</div>
+                            <div class="specs">16 Cores, 3.4GHz Base</div>
+                        </div>
+                        <div class="component-card" data-component="cpu" data-price="22000" data-name="AMD Ryzen 5 7600X">
+                            <h4>AMD Ryzen 5 7600X</h4>
+                            <div class="price">₹22,000</div>
+                            <div class="specs">6 Cores, 4.7GHz Base</div>
+                        </div>
+                        <div class="component-card" data-component="cpu" data-price="30000" data-name="AMD Ryzen 7 7700X">
+                            <h4>AMD Ryzen 7 7700X</h4>
+                            <div class="price">₹30,000</div>
+                            <div class="specs">8 Cores, 4.5GHz Base</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- GPU Section -->
+                <div class="component-category" data-category="gpu">
+                    <h3><span class="component-icon">🎮</span>Graphics Card (GPU)</h3>
+                    <div class="component-grid">
+                        <div class="component-card" data-component="gpu" data-price="45000" data-name="RTX 4060 Ti 16GB">
+                            <h4>RTX 4060 Ti 16GB</h4>
+                            <div class="price">₹45,000</div>
+                            <div class="specs">16GB GDDR6, Ray Tracing</div>
+                        </div>
+                        <div class="component-card" data-component="gpu" data-price="65000" data-name="RTX 4070 SUPER">
+                            <h4>RTX 4070 SUPER</h4>
+                            <div class="price">₹65,000</div>
+                            <div class="specs">12GB GDDR6X, DLSS 3</div>
+                        </div>
+                        <div class="component-card" data-component="gpu" data-price="85000" data-name="RTX 4080 SUPER">
+                            <h4>RTX 4080 SUPER</h4>
+                            <div class="price">₹85,000</div>
+                            <div class="specs">16GB GDDR6X, 4K Gaming</div>
+                        </div>
+                        <div class="component-card" data-component="gpu" data-price="40000" data-name="RX 7600 XT">
+                            <h4>RX 7600 XT</h4>
+                            <div class="price">₹40,000</div>
+                            <div class="specs">16GB GDDR6, FSR 3</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- RAM Section -->
+                <div class="component-category" data-category="ram">
+                    <h3><span class="component-icon">💾</span>Memory (RAM)</h3>
+                    <div class="component-grid">
+                        <div class="component-card" data-component="ram" data-price="8000" data-name="16GB DDR4-3200">
+                            <h4>16GB DDR4-3200</h4>
+                            <div class="price">₹8,000</div>
+                            <div class="specs">2x8GB, CL16</div>
+                        </div>
+                        <div class="component-card" data-component="ram" data-price="12000" data-name="32GB DDR4-3600">
+                            <h4>32GB DDR4-3600</h4>
+                            <div class="price">₹12,000</div>
+                            <div class="specs">2x16GB, CL18</div>
+                        </div>
+                        <div class="component-card" data-component="ram" data-price="10000" data-name="16GB DDR5-5600">
+                            <h4>16GB DDR5-5600</h4>
+                            <div class="price">₹10,000</div>
+                            <div class="specs">2x8GB, CL36</div>
+                        </div>
+                        <div class="component-card" data-component="ram" data-price="18000" data-name="32GB DDR5-6000">
+                            <h4>32GB DDR5-6000</h4>
+                            <div class="price">₹18,000</div>
+                            <div class="specs">2x16GB, CL30</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Motherboard Section -->
+                <div class="component-category" data-category="motherboard">
+                    <h3><span class="component-icon">🔌</span>Motherboard</h3>
+                    <div class="component-grid">
+                        <div class="component-card" data-component="motherboard" data-price="15000" data-name="B660M Pro WiFi">
+                            <h4>B660M Pro WiFi</h4>
+                            <div class="price">₹15,000</div>
+                            <div class="specs">Intel LGA1700, DDR4</div>
+                        </div>
+                        <div class="component-card" data-component="motherboard" data-price="25000" data-name="Z790 Gaming X">
+                            <h4>Z790 Gaming X</h4>
+                            <div class="price">₹25,000</div>
+                            <div class="specs">Intel LGA1700, DDR5</div>
+                        </div>
+                        <div class="component-card" data-component="motherboard" data-price="18000" data-name="B650M Pro B">
+                            <h4>B650M Pro B</h4>
+                            <div class="price">₹18,000</div>
+                            <div class="specs">AMD AM5, DDR5</div>
+                        </div>
+                        <div class="component-card" data-component="motherboard" data-price="28000" data-name="X670E Aorus Master">
+                            <h4>X670E Aorus Master</h4>
+                            <div class="price">₹28,000</div>
+                            <div class="specs">AMD AM5, DDR5, PCIe 5.0</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Storage Section -->
+                <div class="component-category" data-category="storage">
+                    <h3><span class="component-icon">💽</span>Storage (SSD)</h3>
+                    <div class="component-grid">
+                        <div class="component-card" data-component="storage" data-price="5000" data-name="500GB NVMe SSD">
+                            <h4>500GB NVMe SSD</h4>
+                            <div class="price">₹5,000</div>
+                            <div class="specs">3500 MB/s Read</div>
+                        </div>
+                        <div class="component-card" data-component="storage" data-price="8000" data-name="1TB NVMe SSD">
+                            <h4>1TB NVMe SSD</h4>
+                            <div class="price">₹8,000</div>
+                            <div class="specs">7000 MB/s Read</div>
+                        </div>
+                        <div class="component-card" data-component="storage" data-price="15000" data-name="2TB NVMe SSD">
+                            <h4>2TB NVMe SSD</h4>
+                            <div class="price">₹15,000</div>
+                            <div class="specs">7000 MB/s Read</div>
+                        </div>
+                        <div class="component-card" data-component="storage" data-price="25000" data-name="4TB NVMe SSD">
+                            <h4>4TB NVMe SSD</h4>
+                            <div class="price">₹25,000</div>
+                            <div class="specs">7000 MB/s Read</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PSU Section -->
+                <div class="component-category" data-category="psu">
+                    <h3><span class="component-icon">⚡</span>Power Supply (PSU)</h3>
+                    <div class="component-grid">
+                        <div class="component-card" data-component="psu" data-price="8000" data-name="650W 80+ Gold">
+                            <h4>650W 80+ Gold</h4>
+                            <div class="price">₹8,000</div>
+                            <div class="specs">Modular, 10Y Warranty</div>
+                        </div>
+                        <div class="component-card" data-component="psu" data-price="12000" data-name="750W 80+ Gold">
+                            <h4>750W 80+ Gold</h4>
+                            <div class="price">₹12,000</div>
+                            <div class="specs">Fully Modular</div>
+                        </div>
+                        <div class="component-card" data-component="psu" data-price="18000" data-name="850W 80+ Platinum">
+                            <h4>850W 80+ Platinum</h4>
+                            <div class="price">₹18,000</div>
+                            <div class="specs">Fully Modular, Silent</div>
+                        </div>
+                        <div class="component-card" data-component="psu" data-price="25000" data-name="1000W 80+ Titanium">
+                            <h4>1000W 80+ Titanium</h4>
+                            <div class="price">₹25,000</div>
+                            <div class="specs">Premium, Zero RPM Mode</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Case Section -->
+                <div class="component-category" data-category="case">
+                    <h3><span class="component-icon">🏠</span>PC Case</h3>
+                    <div class="component-grid">
+                        <div class="component-card" data-component="case" data-price="6000" data-name="Mid Tower RGB">
+                            <h4>Mid Tower RGB</h4>
+                            <div class="price">₹6,000</div>
+                            <div class="specs">Tempered Glass, 3 Fans</div>
+                        </div>
+                        <div class="component-card" data-component="case" data-price="12000" data-name="Full Tower Premium">
+                            <h4>Full Tower Premium</h4>
+                            <div class="price">₹12,000</div>
+                            <div class="specs">E-ATX Support, 6 Fans</div>
+                        </div>
+                        <div class="component-card" data-component="case" data-price="15000" data-name="Gaming Beast RGB">
+                            <h4>Gaming Beast RGB</h4>
+                            <div class="price">₹15,000</div>
+                            <div class="specs">360mm AIO Support</div>
+                        </div>
+                        <div class="component-card" data-component="case" data-price="4000" data-name="Compact mATX">
+                            <h4>Compact mATX</h4>
+                            <div class="price">₹4,000</div>
+                            <div class="specs">Space Efficient</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="build-summary">
+                <h3>🔧 Your Build</h3>
+                
+                <div id="selectedComponents">
+                    <div class="selected-component">
+                        <span class="component-name">CPU: Not selected</span>
+                        <span class="component-price">₹0</span>
+                    </div>
+                    <div class="selected-component">
+                        <span class="component-name">GPU: Not selected</span>
+                        <span class="component-price">₹0</span>
+                    </div>
+                    <div class="selected-component">
+                        <span class="component-name">RAM: Not selected</span>
+                        <span class="component-price">₹0</span>
+                    </div>
+                    <div class="selected-component">
+                        <span class="component-name">Motherboard: Not selected</span>
+                        <span class="component-price">₹0</span>
+                    </div>
+                    <div class="selected-component">
+                        <span class="component-name">Storage: Not selected</span>
+                        <span class="component-price">₹0</span>
+                    </div>
+                    <div class="selected-component">
+                        <span class="component-name">PSU: Not selected</span>
+                        <span class="component-price">₹0</span>
+                    </div>
+                    <div class="selected-component">
+                        <span class="component-name">Case: Not selected</span>
+                        <span class="component-price">₹0</span>
+                    </div>
+                </div>
+
+                <div class="compatibility-status compatible" id="compatibilityStatus">
+                    ✅ All components compatible!
+                </div>
+
+                <div class="total-section">
+                    <div class="total-price" id="totalPrice">₹0</div>
+                    <div class="action-buttons">
+                        <button class="btn btn-primary" onclick="saveConfig()">Save Build</button>
+                        <button class="btn btn-secondary" onclick="clearBuild()">Clear All</button>
+                    </div>
+                </div>
+
+                <div class="performance-indicator">
+                    <h4 style="margin-bottom: 15px; color: #4ecdc4;">🎯 Performance Score</h4>
+                    <div class="performance-bar">
+                        <div class="performance-label">
+                            <span>Gaming</span>
+                            <span id="gamingScore">0%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="gamingProgress" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    <div class="performance-bar">
+                        <div class="performance-label">
+                            <span>Productivity</span>
+                            <span id="productivityScore">0%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="productivityProgress" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    <div class="performance-bar">
+                        <div class="performance-label">
+                            <span>Value</span>
+                            <span id="valueScore">0%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="valueProgress" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const selectedComponents = {
+            cpu: null,
+            gpu: null,
+            ram: null,
+            motherboard: null,
+            storage: null,
+            psu: null,
+            case: null
+        };
+
+        // Component performance scores
+        const componentScores = {
+            cpu: {
+                'Intel i5-13600K': { gaming: 85, productivity: 80, value: 90 },
+                'Intel i7-13700K': { gaming: 92, productivity: 95, value: 75 },
+                'AMD Ryzen 5 7600X': { gaming: 88, productivity: 75, value: 95 },
+                'AMD Ryzen 7 7700X': { gaming: 90, productivity: 90, value: 85 }
+            },
+            gpu: {
+                'RTX 4060 Ti 16GB': { gaming: 80, productivity: 70, value: 85 },
+                'RTX 4070 SUPER': { gaming: 90, productivity: 85, value: 80 },
+                'RTX 4080 SUPER': { gaming: 98, productivity: 95, value: 65 },
+                'RX 7600 XT': { gaming: 75, productivity: 65, value: 90 }
+            }
+        };
+
+        // Add click event listeners to component cards
+        document.querySelectorAll('.component-card').forEach(card => {
+            card.addEventListener('click', function() {
+                const component = this.dataset.component;
+                const name = this.dataset.name;
+                const price = parseInt(this.dataset.price);
+
+                // Remove selected class from other cards in the same category
+                document.querySelectorAll(`[data-component="${component}"]`).forEach(c => {
+                    c.classList.remove('selected');
+                });
+
+                // Add selected class to clicked card
+                this.classList.add('selected');
+
+                // Update selected components
+                selectedComponents[component] = {
+                    name: name,
+                    price: price
+                };
+
+                updateBuildSummary();
+                updatePerformanceScores();
+                checkCompatibility();
+            });
+        });
+
+        function updateBuildSummary() {
+            const components = ['cpu', 'gpu', 'ram', 'motherboard', 'storage', 'psu', 'case'];
+            const summaryElement = document.getElementById('selectedComponents');
+            let total = 0;
+
+            components.forEach((comp, index) => {
+                const componentDiv = summaryElement.children[index];
+                const nameSpan = componentDiv.querySelector('.component-name');
+                const priceSpan = componentDiv.querySelector('.component-price');
+
+                if (selectedComponents[comp]) {
+                    nameSpan.textContent = `${comp.toUpperCase()}: ${selectedComponents[comp].name}`;
+                    priceSpan.textContent = `₹${selectedComponents[comp].price.toLocaleString()}`;
+                    total += selectedComponents[comp].price;
+                } else {
+                    nameSpan.textContent = `${comp.toUpperCase()}: Not selected`;
+                    priceSpan.textContent = '₹0';
+                }
+            });
+
+            document.getElementById('totalPrice').textContent = `₹${total.toLocaleString()}`;
+        }
+
+        function updatePerformanceScores() {
+            let gamingScore = 0;
+            let productivityScore = 0;
+            let valueScore = 0;
+            let componentCount = 0;
+
+            // Calculate scores based on selected CPU and GPU
+            if (selectedComponents.cpu && componentScores.cpu[selectedComponents.cpu.name]) {
+                const scores = componentScores.cpu[selectedComponents.cpu.name];
+                gamingScore += scores.gaming;
+                productivityScore += scores.productivity;
+                valueScore += scores.value;
+                componentCount++;
+            }
+
+            if (selectedComponents.gpu && componentScores.gpu[selectedComponents.gpu.name]) {
+                const scores = componentScores.gpu[selectedComponents.gpu.name];
+                gamingScore += scores.gaming;
+                productivityScore += scores.productivity;
+                valueScore += scores.value;
+                componentCount++;
+            }
+
+            // Average the scores
+            if (componentCount > 0) {
+                gamingScore = Math.round(gamingScore / componentCount);
+                productivityScore = Math.round(productivityScore / componentCount);
+                valueScore = Math.round(valueScore / componentCount);
+            }
+
+            // Update the UI
+            document.getElementById('gamingScore').textContent = `${gamingScore}%`;
+            document.getElementById('gamingProgress').style.width = `${gamingScore}%`;
+            
+            document.getElementById('productivityScore').textContent = `${productivityScore}%`;
+            document.getElementById('productivityProgress').style.width = `${productivityScore}%`;
+            
+            document.getElementById('valueScore').textContent = `${valueScore}%`;
+            document.getElementById('valueProgress').style.width = `${valueScore}%`;
+        }
+
+        function checkCompatibility() {
+            const statusElement = document.getElementById('compatibilityStatus');
+            let isCompatible = true;
+            let issues = [];
+
+            // Check CPU-Motherboard compatibility
+            if (selectedComponents.cpu && selectedComponents.motherboard) {
+                const cpu = selectedComponents.cpu.name;
+                const motherboard = selectedComponents.motherboard.name;
+
+                if ((cpu.includes('Intel') && motherboard.includes('AMD')) || 
+                    (cpu.includes('AMD') && motherboard.includes('Intel'))) {
+                    isCompatible = false;
+                    issues.push('CPU and Motherboard not compatible');
+                }
+            }
+
+            // Check RAM-Motherboard compatibility
+            if (selectedComponents.ram && selectedComponents.motherboard) {
+                const ram = selectedComponents.ram.name;
+                const motherboard = selectedComponents.motherboard.name;
+
+                if (ram.includes('DDR4') && motherboard.includes('DDR5')) {
+                    isCompatible = false;
+                    issues.push('RAM and Motherboard DDR type mismatch');
+                }
+                if (ram.includes('DDR5') && motherboard.includes('DDR4')) {
+                    isCompatible = false;
+                    issues.push('RAM and Motherboard DDR type mismatch');
+                }
+            }
+
+            // Check PSU wattage adequacy
+            if (selectedComponents.psu && selectedComponents.gpu && selectedComponents.cpu) {
+                const psuWattage = parseInt(selectedComponents.psu.name.match(/\d+/)[0]);
+                let requiredWattage = 400; // Base system power
+
+                // Add GPU power requirements
+                if (selectedComponents.gpu.name.includes('4080')) requiredWattage += 320;
+                else if (selectedComponents.gpu.name.includes('4070')) requiredWattage += 200;
+                else if (selectedComponents.gpu.name.includes('4060')) requiredWattage += 165;
+                else if (selectedComponents.gpu.name.includes('7600')) requiredWattage += 190;
+
+                // Add CPU power requirements
+                if (selectedComponents.cpu.name.includes('i7') || selectedComponents.cpu.name.includes('7700X')) requiredWattage += 125;
+                else requiredWattage += 65;
+
+                if (psuWattage < requiredWattage) {
+                    isCompatible = false;
+                    issues.push(`PSU insufficient: Need ${requiredWattage}W minimum`);
+                }
+            }
+
+            // Update compatibility status
+            if (isCompatible) {
+                statusElement.textContent = '✅ All components compatible!';
+                statusElement.className = 'compatibility-status compatible';
+            } else {
+                statusElement.textContent = `⚠️ Issues: ${issues.join(', ')}`;
+                statusElement.className = 'compatibility-status incompatible';
+            }
+        }
+
+        function saveConfig() {
+            const build = Object.keys(selectedComponents)
+                .filter(key => selectedComponents[key])
+                .map(key => `${key.toUpperCase()}: ${selectedComponents[key].name} (₹${selectedComponents[key].price.toLocaleString()})`)
+                .join('\n');
+
+            if (build) {
+                const totalPrice = Object.values(selectedComponents)
+                    .reduce((sum, comp) => sum + (comp ? comp.price : 0), 0);
+
+                const configText = `🔥 Souma Kazuya PC Build Configuration\n\n${build}\n\nTotal: ₹${totalPrice.toLocaleString()}\n\nBuilt with: Souma Kazuya PC Builder`;
+                
+                // Create downloadable text file
+                const blob = new Blob([configText], { type: 'text/plain' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'pc-build-config.txt';
+                a.click();
+                URL.revokeObjectURL(url);
+
+                alert('Build configuration saved! 🎉');
+            } else {
+                alert('Please select at least one component first! 🔧');
+            }
+        }
+
+        function clearBuild() {
+            // Reset all selected components
+            Object.keys(selectedComponents).forEach(key => {
+                selectedComponents[key] = null;
+            });
+
+            // Remove selected class from all cards
+            document.querySelectorAll('.component-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+
+            // Update displays
+            updateBuildSummary();
+            updatePerformanceScores();
+            checkCompatibility();
+
+            alert('Build cleared! Start fresh! 🔄');
+        }
+
+        // Preset build configurations
+        function loadGamingBuild() {
+            // Auto-select components for a balanced gaming build
+            const gamingComponents = [
+                { type: 'cpu', name: 'AMD Ryzen 5 7600X' },
+                { type: 'gpu', name: 'RTX 4070 SUPER' },
+                { type: 'ram', name: '16GB DDR5-5600' },
+                { type: 'motherboard', name: 'B650M Pro B' },
+                { type: 'storage', name: '1TB NVMe SSD' },
+                { type: 'psu', name: '750W 80+ Gold' },
+                { type: 'case', name: 'Mid Tower RGB' }
+            ];
+
+            gamingComponents.forEach(comp => {
+                const card = document.querySelector(`[data-component="${comp.type}"][data-name="${comp.name}"]`);
+                if (card) card.click();
+            });
+        }
+
+        function loadWorkstationBuild() {
+            // Auto-select components for a productivity build
+            const workstationComponents = [
+                { type: 'cpu', name: 'Intel i7-13700K' },
+                { type: 'gpu', name: 'RTX 4060 Ti 16GB' },
+                { type: 'ram', name: '32GB DDR5-6000' },
+                { type: 'motherboard', name: 'Z790 Gaming X' },
+                { type: 'storage', name: '2TB NVMe SSD' },
+                { type: 'psu', name: '850W 80+ Platinum' },
+                { type: 'case', name: 'Full Tower Premium' }
+            ];
+
+            workstationComponents.forEach(comp => {
+                const card = document.querySelector(`[data-component="${comp.type}"][data-name="${comp.name}"]`);
+                if (card) card.click();
+            });
+        }
+
+        // Add preset buttons (you can add these to the UI if desired)
+        function addPresetButtons() {
+            const presetsContainer = document.createElement('div');
+            presetsContainer.innerHTML = `
+                <div style="margin-bottom: 20px; text-align: center;">
+                    <h4 style="color: #4ecdc4; margin-bottom: 10px;">🎯 Quick Builds</h4>
+                    <button onclick="loadGamingBuild()" style="margin: 5px; padding: 8px 16px; background: #ff6b6b; color: white; border: none; border-radius: 20px; cursor: pointer;">Gaming Build</button>
+                    <button onclick="loadWorkstationBuild()" style="margin: 5px; padding: 8px 16px; background: #4ecdc4; color: white; border: none; border-radius: 20px; cursor: pointer;">Workstation</button>
+                </div>
+            `;
+            document.querySelector('.build-summary').insertBefore(presetsContainer, document.getElementById('selectedComponents'));
+        }
+
+        // Initialize preset buttons on page load
+        window.onload = function() {
+            addPresetButtons();
+        };
+
+        // Add smooth scrolling for mobile
+        document.querySelectorAll('.component-category').forEach(category => {
+            category.addEventListener('click', function() {
+                if (window.innerWidth <= 768) {
+                    this.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }
+            });
+        });
+    </script>
+</body>
+</html>
